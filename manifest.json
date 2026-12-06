@@ -1,0 +1,10 @@
+{
+  "name": "حاسبة مصنع العوضي للشنط",
+  "short_name": "حاسبة العوضي",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "ar",
+  "dir": "rtl"
+}

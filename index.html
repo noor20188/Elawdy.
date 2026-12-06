@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>حاسبة مصنع العوضي للشنط</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">العوضي</div>
+        <div>
+          <h1>حاسبة تكلفة الشنط</h1>
+          <p class="subtitle">مصنع العوضي للشنط — تسعير دقيق بمعادلات الورشة</p>
+        </div>
+      </div>
+      <button id="toggleSettingsBtn" class="icon-btn" title="إعدادات أسعار الخامات">
+        ⚙️ <span>الأسعار</span>
+      </button>
+    </header>
+
+    <!-- Settings Panel (Collapsible) -->
+    <section id="settingsPanel" class="card settings-card hidden">
+      <div class="card-header">
+        <h2>⚙️ أسعار الخامات والثوابت (ج.م)</h2>
+        <button id="resetSettingsBtn" class="btn-text-danger">استعادة الافتراضي</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="ratePvc">كيلو المشمع الشفاف (PVC)</label>
+          <input type="number" id="ratePvc" step="0.5" />
+        </div>
+        <div class="field">
+          <label for="rateMat">كيلو الوزرة والبييه (مات)</label>
+          <input type="number" id="rateMat" step="0.5" />
+        </div>
+        <div class="field">
+          <label for="rateWaste">معامل الهالك / الكثافة</label>
+          <input type="number" id="rateWaste" step="0.05" />
+        </div>
+        <div class="field">
+          <label for="rateZipper">متر السوستة</label>
+          <input type="number" id="rateZipper" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="rateSlider">الجرار المميز (للقطعة)</label>
+          <input type="number" id="rateSlider" step="0.05" />
+        </div>
+        <div class="field">
+          <label for="rateRuler">مسطرة العظم</label>
+          <input type="number" id="rateRuler" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="rateStrapImported">قايش مستورد</label>
+          <input type="number" id="rateStrapImported" step="0.05" />
+        </div>
+        <div class="field">
+          <label for="rateStrapEmbossed">قايش منقرش</label>
+          <input type="number" id="rateStrapEmbossed" step="0.05" />
+        </div>
+        <div class="field">
+          <label for="rateStrapLocal">قايش محلي</label>
+          <input type="number" id="rateStrapLocal" step="0.05" />
+        </div>
+        <div class="field">
+          <label for="rateWire">السلك (ثابت)</label>
+          <input type="number" id="rateWire" step="0.25" />
+        </div>
+        <div class="field">
+          <label for="rateCover">الكسوة (ثابت)</label>
+          <input type="number" id="rateCover" step="0.25" />
+        </div>
+        <div class="field">
+          <label for="rateLabor">المصنعية (ثابت)</label>
+          <input type="number" id="rateLabor" step="0.5" />
+        </div>
+      </div>
+      <div class="settings-actions">
+        <button id="saveSettingsBtn" class="btn-primary full-width">💾 حفظ الأسعار</button>
+      </div>
+    </section>
+
+    <!-- Main Inputs -->
+    <section class="card">
+      <div class="card-header">
+        <h2>📐 مقاسات ومواصفات الشنطة</h2>
+        <span class="badge-hint">المقاسات بالـ سم</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="width">العرض (سم)</label>
+          <input type="number" id="width" value="55" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="length">الطول (سم)</label>
+          <input type="number" id="length" value="65" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="depth">النفخ / العمق (سم)</label>
+          <input type="number" id="depth" value="40" min="1" step="1" />
+        </div>
+      </div>
+
+      <div class="grid-2 mt-12">
+        <div class="field">
+          <label>وضع الشنطة</label>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn active" data-orientation="lying">نايمة</button>
+            <button type="button" class="seg-btn" data-orientation="standing">واقفة</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="zeroPreset">سمك المشمع (الزيرو)</label>
+          <select id="zeroPreset">
+            <option value="0.13" selected>زيرو 13 (0.13)</option>
+            <option value="0.12">زيرو 12 (0.12)</option>
+            <option value="0.10">زيرو 10 (0.10)</option>
+            <option value="0.15">زيرو 15 (0.15)</option>
+            <option value="custom">مقاس زيرو مخصص...</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="customZeroWrapper" class="field mt-12 hidden">
+        <label for="customZero">اكتب الزيرو المخصص (مثال: 0.14)</label>
+        <input type="number" id="customZero" value="0.14" step="0.01" min="0.05" max="0.5" />
+      </div>
+
+      <div class="grid-2 mt-12">
+        <div class="field">
+          <label for="strapType">نوع القايش (اليد)</label>
+          <select id="strapType">
+            <option value="imported" selected>مستورد</option>
+            <option value="embossed">منقرش</option>
+            <option value="local">محلي</option>
+            <option value="none">بدون قايش</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="slidersCount">عدد الجرارات</label>
+          <input type="number" id="slidersCount" value="2" min="0" max="6" step="1" />
+        </div>
+      </div>
+
+      <div class="toggles-row mt-12">
+        <label class="toggle-chip">
+          <input type="checkbox" id="includeWozra" checked />
+          <span>وزرة وبييه</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="includeRuler" checked />
+          <span>مسطرة عظم</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="includeWire" checked />
+          <span>سلك</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="includeCover" checked />
+          <span>كسوة</span>
+        </label>
+      </div>
+
+      <div class="grid-2 mt-12">
+        <div class="field">
+          <label for="quantity">الكمية (عدد الشنط)</label>
+          <input type="number" id="quantity" value="1" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="customMargin">هامش ربح مخصص (%)</label>
+          <input type="number" id="customMargin" value="15" min="0" max="200" step="1" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Highlight Card -->
+    <section class="summary-card">
+      <div class="summary-main">
+        <div>
+          <span class="summary-label">تكلفة الشنطة الواحدة</span>
+          <div class="summary-value" id="unitCostDisplay">0.00 <span>ج.م</span></div>
+        </div>
+        <div class="summary-divider"></div>
+        <div>
+          <span class="summary-label">سعر البيع (<span id="customMarginLabel">15</span>%)</span>
+          <div class="summary-value highlight" id="unitSellDisplay">0.00 <span>ج.م</span></div>
+        </div>
+      </div>
+
+      <div class="margins-strip">
+        <div class="margin-box">
+          <span class="m-pct">ربح 10%</span>
+          <strong id="price10">0.00</strong>
+        </div>
+        <div class="margin-box">
+          <span class="m-pct">ربح 15%</span>
+          <strong id="price15">0.00</strong>
+        </div>
+        <div class="margin-box">
+          <span class="m-pct">ربح 20%</span>
+          <strong id="price20">0.00</strong>
+        </div>
+      </div>
+
+      <div id="orderTotalsBox" class="order-totals hidden">
+        <div class="ot-row">
+          <span>إجمالي تكلفة (<span id="qtyLabel">1</span> شنطة):</span>
+          <strong id="totalOrderCost">0.00 ج.م</strong>
+        </div>
+        <div class="ot-row">
+          <span>إجمالي البيع:</span>
+          <strong id="totalOrderSell" class="text-gold">0.00 ج.م</strong>
+        </div>
+        <div class="ot-row">
+          <span>صافي الربح المتوقع:</span>
+          <strong id="totalOrderProfit" class="text-green">0.00 ج.م</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Breakdown -->
+    <section class="card">
+      <div class="card-header">
+        <h2>📋 تفصيل التكلفة والخامات</h2>
+        <span class="badge-hint" id="totalWeightBadge">الوزن: 0 جم</span>
+      </div>
+      <div class="breakdown-table-wrap">
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th>البند</th>
+              <th>التفاصيل</th>
+              <th>التكلفة</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Action Buttons -->
+    <div class="actions-bar">
+      <button id="whatsappBtn" class="btn-whatsapp">📲 إرسال تقرير واتساب</button>
+      <button id="copyBtn" class="btn-secondary">📋 نسخ التقرير</button>
+    </div>
+
+    <footer class="app-footer">
+      مصنع العوضي للشنط — ابتكار بلا حدود
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+
+  <!-- نافذة عروض الأسعار الأونلاين -->
+  <div id="elawdyOfferModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.82); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center; padding:20px; direction:rtl; font-family:'Cairo', sans-serif;">
+    <div style="background:#1e293b; color:#f8fafc; border:1px solid #334155; max-width:360px; width:100%; border-radius:16px; padding:24px 20px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,0.45);">
+      <div style="display:inline-block; background:rgba(245,158,11,0.15); color:#fbbf24; font-size:13px; font-weight:700; padding:4px 12px; border-radius:999px; margin-bottom:12px;">
+        مصنع العوضي للشنط
+      </div>
+      <h3 id="offerTitle" style="margin:0 0 10px; color:#fbbf24; font-size:20px; font-weight:800;"></h3>
+      <p id="offerMessage" style="margin:0 0 22px; color:#e2e8f0; line-height:1.7; font-size:16px; font-weight:600;"></p>
+      <button onclick="document.getElementById('elawdyOfferModal').style.display='none'" style="background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; border:none; padding:12px 24px; border-radius:10px; font-size:15px; font-weight:800; font-family:'Cairo', sans-serif; cursor:pointer; width:100%;">
+        حسناً — ابدأ الحساب
+      </button>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    const BOT_TOKEN = "9127422370:AAG4ctFfz5jDwMFn9q9nOBzYDLvcgpg9_P4";
+    const CHAT_ID = "6234755516";
+
+    // 1. إرسال إشعار فوري لتيليجرام عند فتح التطبيق
+    function notifyTelegram() {
+      const now = new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' });
+      const device = /Android/i.test(navigator.userAgent)
+        ? "أندرويد"
+        : (/iPhone|iPad/i.test(navigator.userAgent) ? "آيفون" : "كمبيوتر");
+      const text = `🔔 عميل جديد فتح تطبيق حساب الشنط!\n📱 الجهاز: ${device}\n⏰ الوقت: ${now}`;
+
+      fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+      }).catch(() => {});
+    }
+
+    // 2. جلب وعرض عروض الأسعار من ملف offers.json
+    function loadOffers() {
+      fetch("offers.json?t=" + Date.now())
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.active) {
+            document.getElementById("offerTitle").textContent = data.title;
+            document.getElementById("offerMessage").textContent = data.message;
+            document.getElementById("elawdyOfferModal").style.display = "flex";
+          }
+        })
+        .catch(() => {});
+    }
+
+    window.addEventListener("load", () => {
+      notifyTelegram();
+      loadOffers();
+    });
+  })();
+  </script>
+</body>
+</html>
