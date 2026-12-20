@@ -1,0 +1,62 @@
+{
+  "updated": "2026-12-20",
+  "whatsapp": "201026174801",
+  "items": [
+    {
+      "id": "mashma-shafaf",
+      "name": "مشمع شفاف",
+      "price": 105,
+      "unit": "كيلو",
+      "updated": "2026-12-20",
+      "image": "mashma-shafaf.jpg"
+    },
+    {
+      "id": "soust-5m-alwan",
+      "name": "سوست 5م ألوان",
+      "price": 200,
+      "unit": "رول",
+      "updated": "2026-12-20",
+      "image": "soust-5m-alwan.jpg"
+    },
+    {
+      "id": "soust-5m-aswad",
+      "name": "سوست 5م اسود",
+      "price": 175,
+      "unit": "رول",
+      "updated": "2026-12-20",
+      "image": "soust-5m-aswad.jpg"
+    },
+    {
+      "id": "jarrar-5m-plastic",
+      "name": "جرار 5م بلاستيك",
+      "price": 230,
+      "unit": "ألف جرار",
+      "updated": "2026-12-20",
+      "image": "jarrar-5m-plastic.jpg"
+    },
+    {
+      "id": "jarrar-5m-momayaz",
+      "name": "جرار 5م مميز",
+      "price": 760,
+      "unit": "ألف جرار",
+      "updated": "2026-12-20",
+      "image": "jarrar-5m-momayaz.jpg"
+    },
+    {
+      "id": "soust-10m-aswad",
+      "name": "سوست 10م اسود",
+      "price": 360,
+      "unit": "رول",
+      "updated": "2026-12-20",
+      "image": "soust-10m-aswad.jpg"
+    },
+    {
+      "id": "dabous-55g",
+      "name": "دبوس 55 جرام",
+      "price": 2400,
+      "unit": "توب",
+      "updated": "2026-12-20",
+      "image": "dabous-55g.jpg"
+    }
+  ]
+}
