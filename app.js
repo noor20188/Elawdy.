@@ -83,4 +83,30 @@ function load() {
     });
 }
 
+/* ---------- promo video sound toggle ---------- */
+(function () {
+  const video = document.getElementById('promoVideo');
+  const btn = document.getElementById('promoSound');
+  if (!video || !btn) return;
+
+  function paint() {
+    const on = !video.muted;
+    btn.textContent = on ? '🔊' : '🔇';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'كتم الصوت' : 'تشغيل الصوت');
+  }
+
+  btn.addEventListener('click', function () {
+    video.muted = !video.muted;
+    if (!video.muted) {
+      const p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    paint();
+  });
+
+  video.addEventListener('volumechange', paint);
+  paint();
+})();
+
 load();

@@ -69,6 +69,49 @@ body {
   border-radius: 999px;
 }
 
+
+/* ---------- Promo video ---------- */
+.promo {
+  position: relative;
+  margin-top: 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #05080f;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32);
+}
+
+.promo-video {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #05080f;
+}
+
+.promo-sound {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 179, 1, 0.45);
+  background: rgba(11, 17, 32, 0.72);
+  color: var(--gold);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.promo-sound:active { transform: scale(0.96); }
+
 /* ---------- Grid + cards ---------- */
 .grid {
   display: grid;
