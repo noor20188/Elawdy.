@@ -47,19 +47,6 @@
     </footer>
   </div>
 
-  <div id="elawdyOfferModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.82); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center; padding:20px; direction:rtl; font-family:'Cairo', sans-serif;">
-    <div style="background:#1e293b; color:#f8fafc; border:1px solid #334155; max-width:360px; width:100%; border-radius:16px; padding:24px 20px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,0.45);">
-      <div style="display:inline-block; background:rgba(245,158,11,0.15); color:#fbbf24; font-size:13px; font-weight:700; padding:4px 12px; border-radius:999px; margin-bottom:12px;">
-        العوضي للاستيراد والتجارة
-      </div>
-      <h3 id="offerTitle" style="margin:0 0 10px; color:#fbbf24; font-size:20px; font-weight:800;"></h3>
-      <p id="offerMessage" style="margin:0 0 22px; color:#e2e8f0; line-height:1.7; font-size:16px; font-weight:600;"></p>
-      <button onclick="document.getElementById('elawdyOfferModal').style.display='none'" style="background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; border:none; padding:12px 24px; border-radius:10px; font-size:15px; font-weight:800; font-family:'Cairo', sans-serif; cursor:pointer; width:100%;">
-        حسناً — ابدأ الحساب
-      </button>
-    </div>
-  </div>
-
   <script src="app.js"></script>
   <script>
   (function() {
@@ -81,23 +68,8 @@
       }).catch(() => {});
     }
 
-    // 2. جلب وعرض عروض الأسعار من ملف offers.json
-    function loadOffers() {
-      fetch("offers.json?t=" + Date.now())
-        .then(res => res.json())
-        .then(data => {
-          if (data && data.active) {
-            document.getElementById("offerTitle").textContent = data.title;
-            document.getElementById("offerMessage").textContent = data.message;
-            document.getElementById("elawdyOfferModal").style.display = "flex";
-          }
-        })
-        .catch(() => {});
-    }
-
     window.addEventListener("load", () => {
       notifyTelegram();
-      loadOffers();
     });
   })();
   </script>
