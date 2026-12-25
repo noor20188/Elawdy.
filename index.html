@@ -26,7 +26,7 @@
       </div>
       <div class="header-meta" style="gap: 8px; flex-wrap: wrap;">
         <span class="chip" id="updatedChip">آخر تحديث: —</span>
-        <a class="chip" href="admin.html" style="text-decoration: none;">⚙️ إدارة الأسعار</a>
+        <a class="chip" id="adminLink" href="admin.html" style="text-decoration: none;">⚙️ إدارة الأسعار</a>
       </div>
     </header>
 
@@ -72,6 +72,21 @@
     window.addEventListener("load", () => {
       notifyTelegram();
     });
+
+    const adminLink = document.getElementById("adminLink");
+    if (adminLink) {
+      adminLink.addEventListener("click", (e) => {
+        if (sessionStorage.getItem("elawdy_admin") === "1") return;
+        e.preventDefault();
+        const pass = prompt("أدخل كلمة السر للدخول إلى إدارة الأسعار:");
+        if (pass === "236120111") {
+          sessionStorage.setItem("elawdy_admin", "1");
+          window.location.href = "admin.html";
+        } else if (pass !== null) {
+          alert("كلمة السر غير صحيحة!");
+        }
+      });
+    }
   })();
   </script>
 </body>
