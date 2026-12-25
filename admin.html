@@ -216,7 +216,13 @@
           card.innerHTML = `
             <div class="item-head">
               <span class="item-head-title">#${idx + 1} — ${esc(item.name || 'خامة جديدة')}</span>
-              <button type="button" class="btn btn-danger" data-del="${idx}">حذف</button>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label style="display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:700; cursor:pointer;">
+                  <input type="checkbox" data-idx="${idx}" data-key="available" ${item.available !== false ? 'checked' : ''} />
+                  متاح
+                </label>
+                <button type="button" class="btn btn-danger" data-del="${idx}">حذف</button>
+              </div>
             </div>
             <div class="form-grid">
               <div class="field">
@@ -261,7 +267,7 @@
         const idx = el.getAttribute('data-idx');
         const key = el.getAttribute('data-key');
         if (idx === null || !key) return;
-        const val = key === 'price' ? Number(el.value) : el.value;
+        const val = el.type === 'checkbox' ? el.checked : (key === 'price' ? Number(el.value) : el.value);
         data.items[Number(idx)][key] = val;
         if (key === 'name') {
           const title = el.closest('.item-card').querySelector('.item-head-title');

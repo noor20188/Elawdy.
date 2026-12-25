@@ -35,11 +35,13 @@ function orderLink(name) {
 }
 
 function cardEl(item) {
+  const unavailable = item.available === false;
   const el = document.createElement('article');
-  el.className = 'card';
+  el.className = 'card' + (unavailable ? ' unavailable' : '');
   el.innerHTML =
     '<div class="card-media">' +
       '<img src="' + esc(item.image) + '" alt="' + esc(item.name) + '" loading="lazy" />' +
+      (unavailable ? '<span class="badge-unavailable">غير متاح حالياً</span>' : '') +
     '</div>' +
     '<div class="card-body">' +
       '<h2 class="card-title">' + esc(item.name) + '</h2>' +
@@ -49,9 +51,9 @@ function cardEl(item) {
         '<span class="unit">/ ' + esc(item.unit) + '</span>' +
       '</div>' +
       '<div class="meta">آخر تحديث: ' + esc(fmtDate(item.updated)) + '</div>' +
-      '<a class="btn-order" href="' + esc(orderLink(item.name)) + '" target="_blank" rel="noopener">' +
-        'اطلب على واتساب' +
-      '</a>' +
+      (unavailable
+        ? '<span class="btn-order btn-disabled">غير متاح حالياً</span>'
+        : '<a class="btn-order" href="' + esc(orderLink(item.name)) + '" target="_blank" rel="noopener">اطلب على واتساب</a>') +
     '</div>';
   return el;
 }
