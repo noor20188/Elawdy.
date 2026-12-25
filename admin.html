@@ -148,7 +148,8 @@
     </header>
 
     <div class="admin-actions">
-      <button type="button" class="btn btn-gold" id="downloadBtn">⬇️ تنزيل materials.json</button>
+      <button type="button" class="btn btn-gold" id="saveBtn">💾 حفظ التغييرات</button>
+      <button type="button" class="btn" id="downloadBtn">⬇️ تنزيل materials.json</button>
       <button type="button" class="btn" id="copyBtn">📋 نسخ الكود</button>
       <button type="button" class="btn" id="addBtn">➕ إضافة خامة جديدة</button>
       <button type="button" class="btn" id="todayAllBtn">📅 تحديث تاريخ الكل لليوم</button>
@@ -227,8 +228,15 @@
                 <input type="text" data-idx="${idx}" data-key="unit" value="${esc(item.unit)}" />
               </div>
               <div class="field">
-                <label>اسم ملف الصورة</label>
-                <input type="text" dir="ltr" data-idx="${idx}" data-key="image" value="${esc(item.image)}" />
+                <label>صورة المنتج</label>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img src="${esc(item.image || 'logo.png')}" alt="" style="width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--line); flex-shrink:0;" />
+                  <input type="text" dir="ltr" data-idx="${idx}" data-key="image" value="${esc(item.image)}" style="flex:1; min-width:0;" />
+                  <label class="btn" style="padding:8px 12px; font-size:12.5px; flex-shrink:0; margin:0;">
+                    📷 رفع صورة
+                    <input type="file" accept="image/*" data-upload="${idx}" hidden />
+                  </label>
+                </div>
               </div>
               <div class="field">
                 <label>تاريخ التحديث</label>
@@ -301,7 +309,33 @@
         return JSON.stringify(data, null, 2) + '\n';
       }
 
-      document.getElementById('downloadBtn').addEventListener('click', () => {
+      itemsContainer.addEventListener('change', (e) => {
+        const idx = e.target.getAttribute('data-upload');
+        if (idx === null) return;
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 800;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            data.items[Number(idx)].image = canvas.toDataURL('image/jpeg', 0.8);
+            render();
+            showToast('تم رفع الصورة بنجاح');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function downloadJSON() {
         const blob = new Blob([buildJSON()], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -309,6 +343,18 @@
         a.download = 'materials.json';
         a.click();
         URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('saveBtn').addEventListener('click', () => {
+        try {
+          localStorage.setItem('elawdy_materials_draft', buildJSON());
+        } catch (_) {}
+        downloadJSON();
+        showToast('تم حفظ التغييرات وتنزيل materials.json');
+      });
+
+      document.getElementById('downloadBtn').addEventListener('click', () => {
+        downloadJSON();
         showToast('تم تنزيل materials.json');
       });
 
