@@ -166,6 +166,10 @@
           <label for="globalUpdated">تاريخ التحديث العام</label>
           <input id="globalUpdated" type="date" dir="ltr" />
         </div>
+        <div class="field">
+          <label for="ghToken">GitHub Token (للحفظ المباشر على الموقع)</label>
+          <input id="ghToken" type="password" dir="ltr" placeholder="ghp_..." />
+        </div>
       </div>
     </section>
 
@@ -345,10 +349,54 @@
         URL.revokeObjectURL(url);
       }
 
-      document.getElementById('saveBtn').addEventListener('click', () => {
+      const ghTokenInput = document.getElementById('ghToken');
+      if (ghTokenInput) {
+        ghTokenInput.value = localStorage.getItem('elawdy_gh_token') || '';
+        ghTokenInput.addEventListener('input', () => {
+          localStorage.setItem('elawdy_gh_token', ghTokenInput.value.trim());
+        });
+      }
+
+      async function pushToGitHub(token, jsonText) {
+        const apiUrl = 'https://api.github.com/repos/noor20188/Elawdy./contents/materials.json';
+        const headers = {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        const getRes = await fetch(apiUrl, { headers });
+        if (!getRes.ok) throw new Error('تعذر قراءة الملف من GitHub');
+        const fileInfo = await getRes.json();
+        const b64 = btoa(unescape(encodeURIComponent(jsonText)));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: 'Update materials.json from admin panel',
+            content: b64,
+            sha: fileInfo.sha
+          })
+        });
+        if (!putRes.ok) throw new Error('فشل الحفظ على GitHub');
+      }
+
+      document.getElementById('saveBtn').addEventListener('click', async () => {
+        const jsonText = buildJSON();
         try {
-          localStorage.setItem('elawdy_materials_draft', buildJSON());
+          localStorage.setItem('elawdy_materials_draft', jsonText);
         } catch (_) {}
+
+        const token = (ghTokenInput && ghTokenInput.value.trim()) || '';
+        if (token) {
+          showToast('جاري الحفظ على الموقع...');
+          try {
+            await pushToGitHub(token, jsonText);
+            showToast('✅ تم الحفظ! الأسعار هتتحدث خلال دقيقة');
+            return;
+          } catch (err) {
+            showToast('❌ ' + err.message);
+          }
+        }
         downloadJSON();
         showToast('تم حفظ التغييرات وتنزيل materials.json');
       });
