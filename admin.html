@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>إدارة الأسعار — العوضي للاستيراد والتجارة</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5b301 0%, #d99b00 100%);
+      color: #0b1120;
+      border-color: #f5b301;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .panel-box {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+    }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      margin-bottom: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    .item-card {
+      margin-top: 14px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel-2);
+    }
+    .item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .item-head-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #052e16;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13.5px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-logo" src="logo.png" alt="العوضي" width="76" height="76" />
+        <div class="brand-copy">
+          <h1>إدارة الأسعار</h1>
+          <p class="subtitle">عدّل الأسعار ونزّل ملف <code>materials.json</code> جاهز للرفع</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <a class="chip" href="index.html" style="text-decoration:none;">← الرجوع لصفحة الأسعار</a>
+      </div>
+    </header>
+
+    <div class="admin-actions">
+      <button type="button" class="btn btn-gold" id="downloadBtn">⬇️ تنزيل materials.json</button>
+      <button type="button" class="btn" id="copyBtn">📋 نسخ الكود</button>
+      <button type="button" class="btn" id="addBtn">➕ إضافة خامة جديدة</button>
+      <button type="button" class="btn" id="todayAllBtn">📅 تحديث تاريخ الكل لليوم</button>
+    </div>
+
+    <section class="panel-box">
+      <h2 class="panel-title">الإعدادات العامة</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="globalWhatsapp">رقم الواتساب (بدون +)</label>
+          <input id="globalWhatsapp" type="text" dir="ltr" placeholder="201026174801" />
+        </div>
+        <div class="field">
+          <label for="globalUpdated">تاريخ التحديث العام</label>
+          <input id="globalUpdated" type="date" dir="ltr" />
+        </div>
+      </div>
+    </section>
+
+    <main id="itemsContainer"></main>
+  </div>
+
+  <div id="toast" class="toast">تم!</div>
+
+  <script>
+    (function () {
+      let data = { updated: todayISO(), whatsapp: '201026174801', items: [] };
+
+      const itemsContainer = document.getElementById('itemsContainer');
+      const globalWhatsapp = document.getElementById('globalWhatsapp');
+      const globalUpdated = document.getElementById('globalUpdated');
+      const toastEl = document.getElementById('toast');
+
+      function todayISO() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        globalWhatsapp.value = data.whatsapp || '';
+        globalUpdated.value = data.updated || todayISO();
+
+        itemsContainer.innerHTML = '';
+        data.items.forEach((item, idx) => {
+          const card = document.createElement('section');
+          card.className = 'item-card';
+          card.innerHTML = `
+            <div class="item-head">
+              <span class="item-head-title">#${idx + 1} — ${esc(item.name || 'خامة جديدة')}</span>
+              <button type="button" class="btn btn-danger" data-del="${idx}">حذف</button>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>اسم الخامة</label>
+                <input type="text" data-idx="${idx}" data-key="name" value="${esc(item.name)}" />
+              </div>
+              <div class="field">
+                <label>السعر (جنيه)</label>
+                <input type="number" step="any" dir="ltr" data-idx="${idx}" data-key="price" value="${esc(item.price)}" />
+              </div>
+              <div class="field">
+                <label>الوحدة (كيلو / رول / توب...)</label>
+                <input type="text" data-idx="${idx}" data-key="unit" value="${esc(item.unit)}" />
+              </div>
+              <div class="field">
+                <label>اسم ملف الصورة</label>
+                <input type="text" dir="ltr" data-idx="${idx}" data-key="image" value="${esc(item.image)}" />
+              </div>
+              <div class="field">
+                <label>تاريخ التحديث</label>
+                <input type="date" dir="ltr" data-idx="${idx}" data-key="updated" value="${esc(item.updated || todayISO())}" />
+              </div>
+              <div class="field">
+                <label>المعرّف (ID)</label>
+                <input type="text" dir="ltr" data-idx="${idx}" data-key="id" value="${esc(item.id)}" />
+              </div>
+            </div>
+          `;
+          itemsContainer.appendChild(card);
+        });
+      }
+
+      itemsContainer.addEventListener('input', (e) => {
+        const el = e.target;
+        const idx = el.getAttribute('data-idx');
+        const key = el.getAttribute('data-key');
+        if (idx === null || !key) return;
+        const val = key === 'price' ? Number(el.value) : el.value;
+        data.items[Number(idx)][key] = val;
+        if (key === 'name') {
+          const title = el.closest('.item-card').querySelector('.item-head-title');
+          if (title) title.textContent = `#${Number(idx) + 1} — ${val || 'خامة جديدة'}`;
+        }
+      });
+
+      itemsContainer.addEventListener('click', (e) => {
+        const del = e.target.getAttribute('data-del');
+        if (del === null) return;
+        const idx = Number(del);
+        if (confirm(`هل متأكد إنك عايز تحذف "${data.items[idx].name || 'الصنف ده'}"؟`)) {
+          data.items.splice(idx, 1);
+          render();
+          showToast('تم حذف الصنف');
+        }
+      });
+
+      globalWhatsapp.addEventListener('input', () => {
+        data.whatsapp = globalWhatsapp.value.trim();
+      });
+
+      globalUpdated.addEventListener('input', () => {
+        data.updated = globalUpdated.value;
+      });
+
+      document.getElementById('addBtn').addEventListener('click', () => {
+        data.items.push({
+          id: 'item-' + Date.now(),
+          name: '',
+          price: 0,
+          unit: 'كيلو',
+          updated: todayISO(),
+          image: 'logo.png'
+        });
+        render();
+        showToast('تمت إضافة خامة جديدة');
+      });
+
+      document.getElementById('todayAllBtn').addEventListener('click', () => {
+        const t = todayISO();
+        data.updated = t;
+        data.items.forEach((item) => { item.updated = t; });
+        render();
+        showToast('تم تحديث تاريخ الكل لليوم');
+      });
+
+      function buildJSON() {
+        return JSON.stringify(data, null, 2) + '\n';
+      }
+
+      document.getElementById('downloadBtn').addEventListener('click', () => {
+        const blob = new Blob([buildJSON()], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'materials.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تنزيل materials.json');
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(buildJSON())
+          .then(() => showToast('تم نسخ الكود'))
+          .catch(() => showToast('تعذر النسخ، استخدم زر التنزيل'));
+      });
+
+      fetch('materials.json?t=' + Date.now())
+        .then((res) => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then((json) => {
+          data = json;
+          render();
+        })
+        .catch(() => {
+          render();
+          showToast('تعذر تحميل materials.json تلقائياً');
+        });
+    })();
+  </script>
+</body>
+</html>
