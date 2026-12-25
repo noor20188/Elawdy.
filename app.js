@@ -2,6 +2,8 @@
    كل الأسعار بتتقرأ من materials.json، فتعديل سعر = تعديل رقم واحد في الملف ده. */
 
 const WHATSAPP_NUMBER = '201026174801';
+// ضع رابط Google Sheet هنا (بصيغة CSV) ليتم تحديث الأسعار منه تلقائياً
+const GOOGLE_SHEET_CSV_URL = '';
 
 const grid = document.getElementById('grid');
 const chip = document.getElementById('updatedChip');
@@ -71,7 +73,41 @@ function render(data) {
   chip.textContent = 'آخر تحديث: ' + (fmtDate(latest) || '—');
 }
 
-function load() {
+function parseCSVLine(line) {
+  const result = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+      else { inQuotes = !inQuotes; }
+    } else if (ch === ',' && !inQuotes) {
+      result.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function parseCSV(text) {
+  const lines = text.split(/\r?\n/).filter(function (l) { return l.trim(); });
+  if (lines.length < 2) return { items: [] };
+  const headers = parseCSVLine(lines[0]).map(function (h) { return h.toLowerCase(); });
+  const items = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = parseCSVLine(lines[i]);
+    const obj = {};
+    headers.forEach(function (h, idx) { obj[h] = cols[idx] || ''; });
+    if (obj.name) items.push(obj);
+  }
+  return { items: items };
+}
+
+function loadLocal() {
   fetch('materials.json?t=' + Date.now())
     .then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -81,6 +117,24 @@ function load() {
     .catch(function () {
       loadError.classList.remove('hidden');
     });
+}
+
+function load() {
+  if (GOOGLE_SHEET_CSV_URL) {
+    fetch(GOOGLE_SHEET_CSV_URL + (GOOGLE_SHEET_CSV_URL.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now())
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (csv) {
+        const parsed = parseCSV(csv);
+        if (parsed.items && parsed.items.length) render(parsed);
+        else loadLocal();
+      })
+      .catch(loadLocal);
+  } else {
+    loadLocal();
+  }
 }
 
 /* ---------- promo video sound toggle ---------- */
